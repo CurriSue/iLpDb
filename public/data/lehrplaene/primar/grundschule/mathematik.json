@@ -1,0 +1,15 @@
+{
+  "id": "gs-mathematik",
+  "titel": "Lehrplan Grundschule Mathematik",
+  "schulstufe": "primar",
+  "schulart": "grundschule",
+  "fach": "mathematik",
+  "fachbezeichnung": "Mathematik",
+  "status": "entwurf",
+  "quelle": {
+    "name": "Lehrplan-Datenbank des Freistaates Sachsen",
+    "url": "https://www.schulportal.sachsen.de/lplandb/index.php"
+  },
+  "klassenstufen": ["1/2", "3/4"],
+  "lernbereiche": []
+}
