@@ -1642,6 +1642,22 @@
     };
   }
 
+  /* Empfehlung, Verweise und MUNDO-Suche zu einem Lernziel oder Unterziel */
+  function ressourcenHtml(fund, ziel) {
+    var emp = ziel.empfehlungen || [];
+    var ver = ziel.verweise || [];
+    var query = materialQuery(fund);
+    var mundo = "https://mundo.schule/search?search=" + encodeURIComponent(query);
+    var liste = function (werte) {
+      return "<ul>" + werte.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>";
+    };
+    return (emp.length ? '<div class="ziel-empfehlung"><h4 class="eyebrow">Empfehlung</h4>' + liste(emp) + "</div>" : "") +
+      (ver.length ? '<div class="ziel-verweise"><h4 class="eyebrow">Verweise auf andere Fächer</h4>' + liste(ver) + "</div>" : "") +
+      '<div class="material-panel"><h4 class="eyebrow">Material</h4>' +
+      '<a class="button" href="' + esc(mundo) + '" target="_blank" rel="noopener noreferrer">MUNDO suchen</a>' +
+      '<p class="meta mt-2">MUNDO-Suche: ' + esc(query) + "</p></div>";
+  }
+
   function viewLernziel(fund) {
     var bereich = fund.bereich;
     var lernziel = fund.lernziel;
@@ -1681,6 +1697,14 @@
 
     var title = "Lernziel " + fund.position + " von " + bereich.lernziele.length;
 
+    var ueberblickFund = { fach: fund.fach, bereich: bereich, lernziel: lernziel, block: { id: lernziel.id + "~ueberblick", titel: null, text: lernziel.text } };
+    var ueberblickHtml = '<h3 class="eyebrow mt-6">Lernziel im Überblick</h3>' + ressourcenHtml(ueberblickFund, lernziel);
+    var unterKacheln = lernziel.unterziele.length ? '<h3 class="eyebrow mt-6">Unterziele</h3><ul class="unterziel-kacheln">' + lernziel.unterziele.map(function (uz) {
+      var uzFund = { fach: fund.fach, bereich: bereich, lernziel: lernziel, block: { id: uz.id, titel: uz.titel, text: uz.text } };
+      var unter = (uz.unterunterziele || []).length ? "<ul>" + uz.unterunterziele.map(function (x) { return "<li>" + esc(x.titel) + "</li>"; }).join("") + "</ul>" : "";
+      return "<li><details class=\"unterziel-kachel\"><summary class=\"block\"><span class=\"block-text\"><span class=\"block-title\">" + esc(uz.titel) + "</span></span></summary><div class=\"ressourcen\">" + unter + ressourcenHtml(uzFund, uz) + '<p><a href="#/uebung/' + encodeURIComponent(uz.id) + '">Übungsblock öffnen</a></p></div></details></li>';
+    }).join("") + "</ul>" : "";
+
     return {
       title: title,
       html:
@@ -1699,6 +1723,7 @@
         '<span class="meta">' + blockLabel(blocks.length) + "</span>" +
         "</div>" +
         progressionsNav(fund.fach, lernziel) +
+        ueberblickHtml + unterKacheln +
         '<h3 class="eyebrow mt-6">Übungsblöcke</h3>' +
         '<ol class="blocks">' + rows + "</ol>" +
         "</main>"
