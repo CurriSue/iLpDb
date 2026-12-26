@@ -1,0 +1,15 @@
+{
+  "id": "os-mathematik",
+  "titel": "Lehrplan Oberschule Mathematik",
+  "schulstufe": "sek1",
+  "schulart": "oberschule",
+  "fach": "mathematik",
+  "fachbezeichnung": "Mathematik",
+  "status": "entwurf",
+  "quelle": {
+    "name": "Lehrplan-Datenbank des Freistaates Sachsen",
+    "url": "https://www.schulportal.sachsen.de/lplandb/index.php"
+  },
+  "klassenstufen": ["5/6", "7/8", "9"],
+  "lernbereiche": []
+}
