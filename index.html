@@ -1156,7 +1156,7 @@
     function verweis(fund, rechts) {
       var ziel = fund.lernziel;
       return (
-        '<a class="progression-link" href="#/uebung/' + encodeURIComponent(ziel.id + "~ueberblick") + '">' +
+        '<a class="progression-link" href="#/ziel/' + encodeURIComponent(ziel.id) + '">' +
         (rechts ? "" : icon("arrow", 20)) +
         '<span class="progression-text">' +
         '<span class="progression-title">' + esc(ziel.titel) + "</span>" +
@@ -1563,7 +1563,7 @@
     var sections = bereiche.map(function (bereich, index) {
       var tiles = bereich.lernziele.map(function (ziel, index) {
         return (
-          '<a class="tile" href="#/uebung/' + encodeURIComponent(ziel.id + "~ueberblick") + '">' +
+          '<a class="tile" href="#/ziel/' + encodeURIComponent(ziel.id) + '">' +
           "<div>" +
           '<p class="tile-kicker">Lernziel ' + (index + 1) + "</p>" +
           '<h3 class="tile-title">' + esc(ziel.titel) + "</h3>" +
@@ -1700,7 +1700,7 @@
     var unterKacheln = lernziel.unterziele.length ? '<h3 class="eyebrow mt-6">Unterziele</h3><ul class="unterziel-kacheln">' + lernziel.unterziele.map(function (uz) {
       var uzFund = { fach: fund.fach, bereich: bereich, lernziel: lernziel, block: { id: uz.id, titel: uz.titel, text: uz.text } };
       var unter = (uz.unterunterziele || []).length ? "<ul>" + uz.unterunterziele.map(function (x) { return "<li>" + esc(x.titel) + "</li>"; }).join("") + "</ul>" : "";
-      return "<li><details class=\"unterziel-kachel\"><summary class=\"block\"><span class=\"block-text\"><span class=\"block-title\">" + esc(uz.titel) + "</span></span></summary><div class=\"ressourcen\">" + unter + ressourcenHtml(uzFund, uz) + '<p><a href="#/uebung/' + encodeURIComponent(uz.id) + '">Übungsblock öffnen</a></p></div></details></li>';
+      return "<li><details class=\"unterziel-kachel\"><summary class=\"block\"><span class=\"block-text\"><span class=\"block-title\">" + esc(uz.titel) + "</span></span></summary><div class=\"ressourcen\">" + unter + ressourcenHtml(uzFund, uz) + '</div></details></li>';
     }).join("") + "</ul>" : "";
 
     return {
