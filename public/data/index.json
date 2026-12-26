@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "lehrplaene": [
+    {
+      "id": "gs-mathematik",
+      "titel": "Lehrplan Grundschule Mathematik",
+      "schulstufe": "primar",
+      "schulart": "grundschule",
+      "fach": "mathematik",
+      "fachbezeichnung": "Mathematik",
+      "status": "entwurf",
+      "pfad": "lehrplaene/primar/grundschule/mathematik.json"
+    },
+    {
+      "id": "os-mathematik",
+      "titel": "Lehrplan Oberschule Mathematik",
+      "schulstufe": "sek1",
+      "schulart": "oberschule",
+      "fach": "mathematik",
+      "fachbezeichnung": "Mathematik",
+      "status": "entwurf",
+      "pfad": "lehrplaene/sek1/oberschule/mathematik.json"
+    },
+    {
+      "id": "gy-mathematik",
+      "titel": "Lehrplan Gymnasium Mathematik",
+      "schulstufe": "sek2",
+      "schulart": "gymnasium",
+      "fach": "mathematik",
+      "fachbezeichnung": "Mathematik",
+      "status": "entwurf",
+      "pfad": "lehrplaene/sek2/gymnasium/mathematik.json"
+    }
+  ]
+}
