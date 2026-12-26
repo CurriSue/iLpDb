@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lehrplan",
+  "description": "Ein sächsischer Lehrplan für ein Fach an einer Schulart.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "titel", "schulstufe", "schulart", "fach", "fachbezeichnung", "status", "quelle", "klassenstufen", "lernbereiche"],
+  "properties": {
+    "id": { "$ref": "#/$defs/slug" },
+    "titel": { "type": "string", "minLength": 1 },
+    "schulstufe": { "enum": ["primar", "sek1", "sek2"] },
+    "schulart": { "enum": ["grundschule", "oberschule", "gymnasium"] },
+    "fach": { "$ref": "#/$defs/slug" },
+    "fachbezeichnung": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["entwurf", "veroeffentlicht"] },
+    "quelle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "url"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "klassenstufen": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/klassenstufe" }
+    },
+    "lernbereiche": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/lernbereich" }
+    }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "klassenstufe": { "type": "string", "pattern": "^[0-9]+(/[0-9]+)?$" },
+    "lernbereich": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "titel", "klassenstufen", "kompetenzen"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "titel": { "type": "string", "minLength": 1 },
+        "klassenstufen": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/klassenstufe" }
+        },
+        "kompetenzen": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/kompetenz" }
+        }
+      }
+    },
+    "kompetenz": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "titel", "lernziele"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "titel": { "type": "string", "minLength": 1 },
+        "lernziele": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/lernziel" }
+        }
+      }
+    },
+    "lernziel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text", "klassenstufe"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "text": { "type": "string", "minLength": 1 },
+        "klassenstufe": { "$ref": "#/$defs/klassenstufe" },
+        "ressourcen": { "$ref": "#/$defs/ressourcen" }
+      }
+    },
+    "ressourcen": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sodix": { "type": "array", "items": { "$ref": "#/$defs/sodixMaterial" } },
+        "aisChat": { "type": "array", "items": { "$ref": "#/$defs/aisVorschlag" } }
+      }
+    },
+    "sodixMaterial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["titel", "url"],
+      "properties": {
+        "titel": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri" },
+        "typ": { "type": "string" }
+      }
+    },
+    "aisVorschlag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["titel", "art"],
+      "properties": {
+        "titel": { "type": "string", "minLength": 1 },
+        "art": { "enum": ["Erarbeitung", "Übung"] },
+        "beschreibung": { "type": "string" },
+        "url": { "type": "string", "format": "uri" }
+      }
+    }
+  }
+}
