@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>iLpDb – Lehrplandatenbank</title>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; color: #1d2433; background: #f6f7f9; line-height: 1.5; }
+      main { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+      a { color: #0b5cad; }
+      .kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
+      .kachel { display: flex; flex-direction: column; gap: 0.25rem; padding: 1rem; background: #fff; border: 1px solid #d5dae3; border-radius: 8px; text-decoration: none; color: inherit; }
+      .kachel:hover, .kachel:focus-visible { border-color: #0b5cad; }
+      .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+      .tab { padding: 0.4rem 0.9rem; border: 1px solid #b8c0cc; border-radius: 999px; background: #fff; cursor: pointer; }
+      .tab.aktiv { background: #0b5cad; color: #fff; border-color: #0b5cad; }
+      .lernziel-kopf { width: 100%; display: flex; justify-content: space-between; gap: 1rem; text-align: left; padding: 0.6rem 0.8rem; background: #fff; border: 1px solid #d5dae3; border-radius: 6px; cursor: pointer; }
+      .badge { font-size: 0.8rem; color: #4a5566; white-space: nowrap; }
+      .ressourcen { padding: 0.6rem 1rem; background: #eef3fa; border-radius: 0 0 6px 6px; }
+      .hinweis { font-size: 0.9rem; color: #4a5566; }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
