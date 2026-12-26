@@ -1,0 +1,23 @@
+name: Validierung
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Abhängigkeiten installieren
+        run: npm install --no-audit --no-fund
+      - name: Lehrplan-Dateien gegen Schema prüfen
+        run: node scripts/validate.mjs
+      - name: index.json neu erzeugen und Abgleich prüfen
+        run: |
+          node scripts/build-index.mjs
+          git diff --exit-code public/data/index.json
