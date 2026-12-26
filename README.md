@@ -1,7 +1,5 @@
 # iLpDb – interaktive Lehrplandatenbank
 
-interaktive Lehrplandatenbank
-
 Prototyp zur Weiterentwicklung der dynamischen Lehrplan-Datenbank des Freistaates Sachsen (https://www.schulportal.sachsen.de/lplandb/index.php).
 
 Ziel: Durch Klick auf ein Lernziel wird sichtbar, welche Materialien aus der **Sodix Mediathek** genutzt werden können und welche KI-generierten Vorschläge für Erarbeitung und Übung in **ais-chat.schule** zur Verfügung stehen.
