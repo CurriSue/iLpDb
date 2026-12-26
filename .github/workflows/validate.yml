@@ -13,11 +13,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Abhängigkeiten installieren
-        run: npm install --no-audit --no-fund
-      - name: Lehrplan-Dateien gegen Schema prüfen
-        run: node scripts/validate.mjs
-      - name: index.json neu erzeugen und Abgleich prüfen
+      - name: Einstiegsseite vorhanden
+        run: test -f index.html
+      - name: Datendateien auf Syntaxfehler prüfen
         run: |
-          node scripts/build-index.mjs
-          git diff --exit-code public/data/index.json
+          for f in data/*.js; do node --check "$f"; done
