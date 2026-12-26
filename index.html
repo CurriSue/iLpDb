@@ -1697,8 +1697,6 @@
 
     var title = "Lernziel " + fund.position + " von " + bereich.lernziele.length;
 
-    var ueberblickFund = { fach: fund.fach, bereich: bereich, lernziel: lernziel, block: { id: lernziel.id + "~ueberblick", titel: null, text: lernziel.text } };
-    var ueberblickHtml = '<h3 class="eyebrow mt-6">Lernziel im Überblick</h3>' + ressourcenHtml(ueberblickFund, lernziel);
     var unterKacheln = lernziel.unterziele.length ? '<h3 class="eyebrow mt-6">Unterziele</h3><ul class="unterziel-kacheln">' + lernziel.unterziele.map(function (uz) {
       var uzFund = { fach: fund.fach, bereich: bereich, lernziel: lernziel, block: { id: uz.id, titel: uz.titel, text: uz.text } };
       var unter = (uz.unterunterziele || []).length ? "<ul>" + uz.unterunterziele.map(function (x) { return "<li>" + esc(x.titel) + "</li>"; }).join("") + "</ul>" : "";
@@ -1718,14 +1716,7 @@
         '<p class="eyebrow">' + esc(bereichKicker(bereich)) + " · " +
         esc(stufeTitel(fund.fach, bereich.stufe)) + "</p>" +
         '<h2 class="h2 mt-1">' + esc(lernziel.titel) + "</h2>" +
-        '<div class="tile-footer mt-3">' +
-        (lernziel.operator ? '<span class="badge">' + esc(lernziel.operator) + "</span>" : "") +
-        '<span class="meta">' + blockLabel(blocks.length) + "</span>" +
-        "</div>" +
-        progressionsNav(fund.fach, lernziel) +
-        ueberblickHtml + unterKacheln +
-        '<h3 class="eyebrow mt-6">Übungsblöcke</h3>' +
-        '<ol class="blocks">' + rows + "</ol>" +
+        unterKacheln +
         "</main>"
     };
   }
