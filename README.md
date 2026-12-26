@@ -4,6 +4,14 @@ Prototyp zur Weiterentwicklung der dynamischen Lehrplan-Datenbank des Freistaate
 
 Ziel: Durch Klick auf ein Lernziel wird sichtbar, welche Materialien aus der **Sodix Mediathek** genutzt werden können und welche KI-generierten Vorschläge für Erarbeitung und Übung in **ais-chat.schule** zur Verfügung stehen.
 
+## Live-Version
+
+Die App wird über GitHub Pages veröffentlicht und ist unter folgender Adresse aufrufbar:
+
+**https://currisue.github.io/iLpDb/**
+
+Die `index.html` wird dabei automatisch ausgeliefert. Da es sich um ein Projekt-Repository handelt, liegt die App unter dem Pfad `/iLpDb/` und nicht direkt unter `currisue.github.io`. Die Veröffentlichung erfolgt bei jedem Push auf `main` über `.github/workflows/deploy.yml`.
+
 ## Struktur
 
 - `public/data/lehrplaene/` – Lehrplan-Dateien als JSON (`<schulstufe>/<schulart>/<fach>.json`)
