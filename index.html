@@ -155,10 +155,23 @@
     background: var(--card);
   }
   .start-tile-title {
+    display: block;
     color: var(--foreground);
     font-size: 19px;
     font-weight: 700;
   }
+  .start-tile summary { cursor: pointer; }
+  .start-tile-sub {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 400;
+  }
+  .start-tile-list { list-style: none; margin: 12px 0 0; padding: 0; }
+  .start-tile-list li { padding: 6px 0; }
+  .start-tile-list a { color: inherit; text-decoration: underline; text-decoration-color: var(--border-soft); }
+  .start-tile-list a:hover { color: var(--foreground); }
   .start-tile-schools {
     margin-top: 8px;
     color: var(--muted-foreground);
@@ -666,9 +679,9 @@
     { id: "dubas", titel: "Duale Berufsausbildung mit Abitur in Sachsen (DUBAS)", ebene: 0 }
   ];
   var START_STUFEN = [
-    { titel: "Primarstufe", trennzeichen: " | ", schulen: ["grundschule", "foerder-lernen", "foerder-geistig", "foerder-sehen"] },
-    { titel: "Sekundarstufe 1", trennzeichen: ", ", schulen: ["oberschule", "gymnasium", "foerder-lernen", "foerder-geistig", "foerder-sehen"] },
-    { titel: "Sekundarstufe 2", trennzeichen: ", ", schulen: ["gymnasium", "berufliches-gymnasium", "berufsschule-duale-ba", "berufsschule-bgj", "berufsschule-bvj", "berufsschule-66", "berufsfachschule", "fachoberschule", "fachschule", "dubas"] }
+    { titel: "Primarstufe", untertitel: "(ab Klasse 1)", trennzeichen: " | ", schulen: ["grundschule", "foerder-lernen", "foerder-geistig", "foerder-sehen"] },
+    { titel: "Sekundarstufe 1", untertitel: "(ab Klasse 5)", trennzeichen: ", ", schulen: ["oberschule", "gymnasium", "foerder-lernen", "foerder-geistig", "foerder-sehen"] },
+    { titel: "Sekundarstufe 2", untertitel: "(ab Klasse 11/ berufliche Bildung)", trennzeichen: ", ", schulen: ["gymnasium", "berufliches-gymnasium", "berufsschule-duale-ba", "berufsschule-bgj", "berufsschule-bvj", "berufsschule-66", "berufsfachschule", "fachoberschule", "fachschule", "dubas"] }
   ];
   var STANDARD_SCHULART = "oberschule";
   var ALLE_SCHULARTEN = "alle-schularten";
@@ -1369,9 +1382,8 @@
       "</select>";
     if (options.start) schulartSelect = "";
     var branding = options.start
-      ? '<a class="brand" href="#/start" aria-label="CurriSax Startseite">' +
-        '<span class="brand-name">CurriSax</span>' +
-        '<span class="brand-subtitle"> - interaktive Lehrpläne</span></a>'
+      ? '<a class="brand" href="#/start" aria-label="Startseite">' +
+        '<span class="brand-name">interaktive Lehrpläne</span></a>'
       : "";
     var navigation = options.start
       ? ""
@@ -1444,16 +1456,14 @@
 
   function viewStart() {
     var tiles = START_STUFEN.slice().reverse().map(function (stufe) {
-      var schulen = stufe.schulen.map(function (id, index) {
+      var zeilen = stufe.schulen.map(function (id) {
         var schulart = findSchulart(id);
-        var trennzeichen = index ? esc(stufe.trennzeichen) : "";
-        return trennzeichen + '<a href="#/schulart/' + encodeURIComponent(schulart.id) + '">' +
-          esc(schulart.titel) + "</a>";
+        return "<li><a href=\"#/schulart/" + encodeURIComponent(schulart.id) + "\">" + esc(schulart.titel) + "</a></li>";
       }).join("");
-      return '<section class="start-tile">' +
-        '<h2 class="start-tile-title">' + esc(stufe.titel) + "</h2>" +
-        '<p class="start-tile-schools">' + schulen + "</p>" +
-        "</section>";
+      return '<details class="start-tile">' +
+        '<summary><span class="start-tile-title">' + esc(stufe.titel) + "</span>" +
+        '<span class="start-tile-sub">' + esc(stufe.untertitel) + "</span></summary>" +
+        '<ul class="start-tile-list">' + zeilen + "</ul></details>";
     }).join("");
     return {
       title: "CurriSax",
