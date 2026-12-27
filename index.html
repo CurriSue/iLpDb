@@ -1080,7 +1080,7 @@
         '<div class="kompetenz-text">' +
         '<h3 class="kompetenz-titel">' + esc(kompetenz.titel) + "</h3>" +
         '<p class="kompetenz-fliesstext">' + esc(kompetenzTeaser(kompetenz)) + "</p>" +
-        '<p class="kompetenz-meta">Kompetenznachweis öffnen' + icon("chevron", 20, "chev") + "</p>" +
+        '<p class="kompetenz-meta">' + icon("chevron", 20, "chev") + "</p>" +
         "</div>" +
         "</a></li>"
       );
@@ -2179,20 +2179,6 @@
 
   function viewKompetenz(fund) {
     var kompetenz = fund.kompetenz;
-    var nachweis = kompetenz.nachweis;
-    var module = [
-      { titel: "Aufgabe", inhalt: nachweis && nachweis.aufgabe },
-      { titel: "Bearbeitung", inhalt: nachweis && nachweis.bearbeitung },
-      { titel: "Rückmeldung", inhalt: nachweis && nachweis.rueckmeldung }
-    ];
-    var boxes = module.map(function (teil) {
-      return (
-        '<div class="dashed">' +
-        '<p class="dashed-title">' + esc(teil.titel) + "</p>" +
-        '<p class="meta">' + (teil.inhalt ? esc(teil.inhalt) : "Inhalte folgen") + "</p>" +
-        "</div>"
-      );
-    }).join("");
 
     return {
       title: "Kompetenz " + fund.position + " von " + fund.anzahl,
@@ -2206,13 +2192,10 @@
           ])
         }) +
         '<main class="main narrow">' +
-        '<p class="eyebrow">' + esc(stufeTitel(fund.fach, fund.stufe)) + " · Kompetenz " + fund.position + " von " + fund.anzahl + "</p>" +
         '<h2 class="h2 mt-1">' + esc(kompetenz.titel) + "</h2>" +
         rahmenHtml(kompetenz) +
-        kompetenzNav(fund.fach, kompetenz) +
-        '<h3 class="eyebrow mt-8">Kompetenznachweis</h3>' +
-        '<p class="meta mt-1">Der Kompetenznachweis prüft, ob die Kompetenz erreicht ist.</p>' +
-        '<div class="sections mt-3">' + boxes + "</div>" +
+        '<hr class="kompetenz-trenner">' +
+        '<button type="button" class="button button--primary">Kompetenznachweis generieren</button>' +
         "</main>"
     };
   }
