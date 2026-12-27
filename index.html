@@ -827,11 +827,6 @@
     return blocks;
   }
 
-  function countBlocksInArea(bereich) {
-    return bereich.lernziele.reduce(function (summe, ziel) {
-      return summe + blocksOf(ziel).length;
-    }, 0);
-  }
 
   function bereichKicker(bereich) {
     return (bereich.wahl ? "Wahlbereich " : "Lernbereich ") + bereich.nummer;
@@ -1108,9 +1103,6 @@
   }
   function areaLabel(count) {
     return count === 1 ? "1 Lernbereich" : count + " Lernbereiche";
-  }
-  function blockLabel(count) {
-    return count === 1 ? "1 Übungsblock" : count + " Übungsblöcke";
   }
 
   function findFach(fachId) {
@@ -1579,8 +1571,6 @@
           '<h3 class="tile-title">' + esc(ziel.titel) + "</h3>" +
           "</div>" +
           '<div class="tile-footer">' +
-          (ziel.operator ? '<span class="badge">' + esc(ziel.operator) + "</span>" : "") +
-          '<span class="meta">' + blockLabel(blocksOf(ziel).length) + "</span>" +
           icon("chevron", 20, "chev") +
           "</div>" +
           "</a>"
@@ -1598,8 +1588,7 @@
       } else {
         kennzahlen = [
           bereich.ustd ? bereich.ustd + " Ustd." : null,
-          goalLabel(bereich.lernziele.length),
-          blockLabel(countBlocksInArea(bereich))
+          goalLabel(bereich.lernziele.length)
         ].filter(Boolean).join(" \u00b7 ");
       }
 
@@ -2155,7 +2144,7 @@
       );
     }).join("");
 
-    var title = "Übungsblock " + fund.position + " von " + fund.blocks.length;
+    var title = "Baustein " + fund.position + " von " + fund.blocks.length;
 
     return {
       title: title,
