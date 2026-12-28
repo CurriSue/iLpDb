@@ -383,6 +383,17 @@
 
   /* Kompetenz-Rahmenwerk: Ziele mit Abschnitten und Listen */
   .rahmen { margin-top: 12px; }
+  .kompetenz-trenner { margin: 28px 0 20px; border: 0; border-top: 1px solid var(--border-soft); }
+  .nachweis { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .nachweis[hidden] { display: none; }
+  .nachweis-ziele { border: 1px solid var(--border-soft); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .nachweis-legend { font-size: 14px; font-weight: 600; padding: 0 4px; }
+  .nachweis-ziel { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.4; cursor: pointer; }
+  .nachweis-ziel input { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 2px; }
+  .nachweis-label { font-size: 14px; font-weight: 600; }
+  .nachweis-text { width: 100%; min-height: 300px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--foreground); font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
+  .nachweis-aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .nachweis-status { font-size: 14px; color: var(--muted-foreground); }
   .abschnitt { margin-top: 22px; }
   .abschnitt--unter { margin-top: 16px; padding-left: 16px; border-left: 2px solid var(--border-soft); }
   .abschnitt-titel { font-size: 17px; font-weight: 700; line-height: 1.35; text-wrap: pretty; }
@@ -2177,8 +2188,81 @@
     };
   }
 
+  var nachweisKontext = null;
+
+  function kompetenzKlartext(kompetenz) {
+    if (kompetenz.text && kompetenz.text.trim()) return kompetenz.text.trim();
+    return (kompetenz.abschnitte || []).map(function (abschnitt) {
+      var zeilen = [];
+      if (abschnitt.titel) zeilen.push(abschnitt.titel);
+      if (abschnitt.text) zeilen.push(abschnitt.text);
+      (abschnitt.punkte || []).forEach(function (punkt) { zeilen.push("- " + punkt); });
+      return zeilen.join("\n");
+    }).join("\n\n");
+  }
+
+  function nachweisPrompt(indices) {
+    var kontext = nachweisKontext;
+    if (!kontext) return "";
+    var klasse = stufeTitel(kontext.fach, kontext.stufe);
+    var zeilen = [
+      "Erstelle eine Aufgabe mit Lösung für " + klasse + " im Fach " + kontext.fach.titel + " zur folgenden Kompetenz.",
+      "",
+      "Titel: " + kontext.kompetenz.titel,
+      "Beschreibung: " + kompetenzKlartext(kontext.kompetenz),
+      ""
+    ];
+    var gewaehlt = indices.map(function (i) { return kontext.ziele[i]; }).filter(Boolean);
+    if (gewaehlt.length) {
+      zeilen.push("Berücksichtige dabei die folgenden Lernziele aus " + klasse + ":");
+      gewaehlt.forEach(function (ziel) { zeilen.push("- " + ziel.titel); });
+    } else {
+      zeilen.push("Wähle dafür passende Lernziele aus " + klasse + " selbst aus.");
+    }
+    zeilen.push(
+      "",
+      "Die Aufgabe soll KI-resistent sein.",
+      "",
+      "Ergänze ein Bewertungsraster für die Noten 1 bis 6 mit folgenden Prozentschwellen:",
+      "Note 1: 100–95 %",
+      "Note 2: 94–80 %",
+      "Note 3: 79–60 %",
+      "Note 4: 59–45 %",
+      "Note 5: 44–20 %",
+      "Note 6: 19–0 %"
+    );
+    return zeilen.join("\n");
+  }
+
   function viewKompetenz(fund) {
     var kompetenz = fund.kompetenz;
+    var ziele = [];
+    bereicheInStufe(fund.fach, fund.stufe).forEach(function (bereich) {
+      bereich.lernziele.forEach(function (ziel) {
+        ziele.push({ titel: ziel.titel, text: ziel.text || "" });
+      });
+    });
+    nachweisKontext = { fach: fund.fach, stufe: fund.stufe, kompetenz: kompetenz, ziele: ziele };
+
+    var zielHtml = ziele.length
+      ? '<fieldset class="nachweis-ziele"><legend class="nachweis-legend">Lernziele aus ' +
+        esc(stufeTitel(fund.fach, fund.stufe)) + " (optional)</legend>" +
+        ziele.map(function (ziel, index) {
+          return '<label class="nachweis-ziel"><input type="checkbox" data-nachweis-ziel="' + index + '"><span>' +
+            esc(ziel.titel) + "</span></label>";
+        }).join("") +
+        "</fieldset>"
+      : "";
+
+    var panel =
+      '<section id="nachweis-panel" class="nachweis" hidden>' +
+      zielHtml +
+      '<label class="nachweis-label" for="nachweis-text">Prompt</label>' +
+      '<textarea id="nachweis-text" class="nachweis-text" readonly data-nachweis-text>' + esc(nachweisPrompt([])) + "</textarea>" +
+      '<div class="nachweis-aktionen">' +
+      '<button type="button" class="button button--primary" data-nachweis-action="copy">Prompt kopieren</button>' +
+      '<span class="nachweis-status" role="status" aria-live="polite" data-nachweis-status></span>' +
+      "</div></section>";
 
     return {
       title: "Kompetenz " + fund.position + " von " + fund.anzahl,
@@ -2195,9 +2279,65 @@
         '<h2 class="h2 mt-1">' + esc(kompetenz.titel) + "</h2>" +
         rahmenHtml(kompetenz) +
         '<hr class="kompetenz-trenner">' +
-        '<button type="button" class="button button--primary">Kompetenznachweis generieren</button>' +
+        '<button type="button" class="button button--primary" data-nachweis-action="toggle" aria-expanded="false" aria-controls="nachweis-panel">Kompetenznachweis generieren</button>' +
+        panel +
         "</main>"
     };
+  }
+
+  function handleNachweisClick(event) {
+    var trigger = event.target.closest ? event.target.closest("[data-nachweis-action]") : null;
+    if (!trigger) return;
+    var action = trigger.getAttribute("data-nachweis-action");
+    if (action === "toggle") {
+      var panel = document.getElementById("nachweis-panel");
+      if (!panel) return;
+      var oeffnen = panel.hasAttribute("hidden");
+      if (oeffnen) panel.removeAttribute("hidden");
+      else panel.setAttribute("hidden", "");
+      trigger.setAttribute("aria-expanded", oeffnen ? "true" : "false");
+    }
+    if (action === "copy") copyNachweisPrompt();
+  }
+
+  function copyNachweisPrompt() {
+    var textarea = document.querySelector("[data-nachweis-text]");
+    var status = document.querySelector("[data-nachweis-status]");
+    if (!textarea || !status) return;
+
+    function meldung(ok) {
+      status.textContent = ok
+        ? "Prompt kopiert."
+        : "Kopieren ist nicht möglich. Bitte den Text im Feld markieren und manuell kopieren.";
+    }
+
+    function ueberFallback() {
+      var ok = false;
+      textarea.focus();
+      textarea.select();
+      try { ok = document.execCommand("copy"); } catch (fehler) { ok = false; }
+      meldung(ok);
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(textarea.value).then(function () {
+        meldung(true);
+      }, ueberFallback);
+    } else {
+      ueberFallback();
+    }
+  }
+
+  function handleNachweisChange(event) {
+    if (!event.target.matches || !event.target.matches("[data-nachweis-ziel]")) return;
+    var gewaehlt = [];
+    Array.prototype.forEach.call(document.querySelectorAll("[data-nachweis-ziel]"), function (box) {
+      if (box.checked) gewaehlt.push(Number(box.getAttribute("data-nachweis-ziel")));
+    });
+    var textarea = document.querySelector("[data-nachweis-text]");
+    var status = document.querySelector("[data-nachweis-status]");
+    if (textarea) textarea.value = nachweisPrompt(gewaehlt);
+    if (status) status.textContent = "";
   }
 
   function printNachweisHtml(nachweis) {
@@ -2519,6 +2659,8 @@
 
   document.addEventListener("click", handleCurriculumClick);
   document.addEventListener("click", handleMaterialClick);
+  document.addEventListener("click", handleNachweisClick);
+  document.addEventListener("change", handleNachweisChange);
   document.getElementById("material-form").addEventListener("submit", handleMaterialSubmit);
   document.addEventListener("change", handleMaterialChange);
   document.addEventListener("change", handleSchoolChange);
