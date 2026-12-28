@@ -384,6 +384,13 @@
   /* Kompetenz-Rahmenwerk: Ziele mit Abschnitten und Listen */
   .rahmen { margin-top: 12px; }
   section[id^="lernbereich-"] { scroll-margin-top: 96px; }
+  .selbsttest-panel { margin-top: 16px; display: flex; flex-direction: column; gap: 16px; }
+  .selbsttest-panel[hidden] { display: none; }
+  .selbsttest-aufgabe { border: 1px solid var(--border-soft); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .selbsttest-nr { font-size: 13px; color: var(--muted-foreground); }
+  .selbsttest-text { font-size: 16px; line-height: 1.5; }
+  .selbsttest-kriterien { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .selbsttest-legend { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
   .kompetenz-trenner { margin: 28px 0 20px; border: 0; border-top: 1px solid var(--border-soft); }
   .nachweis { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
   .nachweis[hidden] { display: none; }
@@ -1736,6 +1743,11 @@
         esc(stufeTitel(fund.fach, bereich.stufe)) + "</p>" +
         '<h2 class="h2 mt-1">' + esc(lernziel.titel) + "</h2>" +
         unterKacheln +
+        '<section class="selbsttest mt-6">' +
+        '<button type="button" class="button" data-selbsttest-action="toggle" data-selbsttest-fach="' + esc(fund.fach.id) +
+        '" data-selbsttest-ziel="' + esc(lernziel.id) + '" aria-expanded="false" aria-controls="selbsttest-panel">Selbsttest zum Lernziel</button>' +
+        '<div id="selbsttest-panel" class="selbsttest-panel" hidden></div>' +
+        "</section>" +
         "</main>"
     };
   }
@@ -2294,6 +2306,80 @@
     };
   }
 
+  function ladeSelbsttest(fachId, callback) {
+    if (window.CURRI_SELBSTTEST && window.CURRI_SELBSTTEST[fachId]) { callback(null); return; }
+    var script = document.createElement("script");
+    script.src = "data/selbsttest/" + encodeURIComponent(fachId) + ".js";
+    script.onload = function () {
+      callback(window.CURRI_SELBSTTEST && window.CURRI_SELBSTTEST[fachId] ? null : new Error("leer"));
+    };
+    script.onerror = function () { callback(new Error("Laden fehlgeschlagen")); };
+    document.head.appendChild(script);
+  }
+
+  function selbsttestHtml(daten, aufgaben) {
+    var kopf = '<p class="eyebrow">Selbsttest</p>' +
+      (daten.status === "entwurf" ? '<p class="meta">' + esc(daten.hinweis || "Entwurf, noch nicht fachlich geprüft.") + "</p>" : "");
+    var karten = aufgaben.map(function (aufgabe, i) {
+      return '<article class="selbsttest-aufgabe">' +
+        '<p class="selbsttest-nr">Aufgabe ' + (i + 1) + " von " + aufgaben.length + "</p>" +
+        '<p class="selbsttest-text">' + esc(aufgabe.aufgabe) + "</p>" +
+        '<fieldset class="selbsttest-kriterien"><legend class="selbsttest-legend">Prüfe deine Bearbeitung</legend>' +
+        aufgabe.kriterien.map(function (kriterium, j) {
+          return '<label class="nachweis-ziel"><input type="checkbox" data-selbsttest-kriterium="' + i + "-" + j + '"><span>' +
+            esc(kriterium) + "</span></label>";
+        }).join("") +
+        "</fieldset></article>";
+    }).join("");
+    return kopf + karten +
+      '<p class="meta" data-selbsttest-summary aria-live="polite">Noch keine Aufgabe vollständig geprüft.</p>';
+  }
+
+  function handleSelbsttestClick(event) {
+    var trigger = event.target.closest ? event.target.closest("[data-selbsttest-action]") : null;
+    if (!trigger) return;
+    var panel = document.getElementById("selbsttest-panel");
+    if (!panel) return;
+    if (!panel.hasAttribute("hidden")) {
+      panel.setAttribute("hidden", "");
+      trigger.setAttribute("aria-expanded", "false");
+      return;
+    }
+    var fachId = trigger.getAttribute("data-selbsttest-fach");
+    var zielId = trigger.getAttribute("data-selbsttest-ziel");
+    panel.removeAttribute("hidden");
+    trigger.setAttribute("aria-expanded", "true");
+    panel.innerHTML = '<p class="meta">Selbsttest wird geladen …</p>';
+    ladeSelbsttest(fachId, function (fehler) {
+      var daten = window.CURRI_SELBSTTEST && window.CURRI_SELBSTTEST[fachId];
+      var aufgaben = !fehler && daten && daten.lernziele ? daten.lernziele[zielId] : null;
+      if (!aufgaben || !aufgaben.length) {
+        panel.innerHTML = '<p class="meta">Zu diesem Lernziel gibt es noch keinen Selbsttest.</p>';
+        return;
+      }
+      panel.innerHTML = selbsttestHtml(daten, aufgaben);
+    });
+  }
+
+  function handleSelbsttestChange(event) {
+    if (!event.target.matches || !event.target.matches("[data-selbsttest-kriterium]")) return;
+    var panel = event.target.closest("#selbsttest-panel");
+    if (!panel) return;
+    var karten = panel.querySelectorAll(".selbsttest-aufgabe");
+    var erfuellt = 0;
+    Array.prototype.forEach.call(karten, function (karte) {
+      var boxen = karte.querySelectorAll("[data-selbsttest-kriterium]");
+      var alle = boxen.length > 0;
+      Array.prototype.forEach.call(boxen, function (box) { if (!box.checked) alle = false; });
+      if (alle) erfuellt += 1;
+    });
+    var summary = panel.querySelector("[data-selbsttest-summary]");
+    if (!summary) return;
+    summary.textContent = erfuellt === karten.length
+      ? "Du hast alle Aufgaben vollständig geprüft. Das spricht dafür, dass du das Lernziel erreicht hast."
+      : erfuellt + " von " + karten.length + " Aufgaben vollständig geprüft.";
+  }
+
   function handleNachweisClick(event) {
     var trigger = event.target.closest ? event.target.closest("[data-nachweis-action]") : null;
     if (!trigger) return;
@@ -2675,6 +2761,8 @@
   document.addEventListener("click", handleCurriculumClick);
   document.addEventListener("click", handleMaterialClick);
   document.addEventListener("click", handleNachweisClick);
+  document.addEventListener("click", handleSelbsttestClick);
+  document.addEventListener("change", handleSelbsttestChange);
   document.addEventListener("change", handleNachweisChange);
   document.getElementById("material-form").addEventListener("submit", handleMaterialSubmit);
   document.addEventListener("change", handleMaterialChange);
