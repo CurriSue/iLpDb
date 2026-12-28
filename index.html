@@ -383,6 +383,7 @@
 
   /* Kompetenz-Rahmenwerk: Ziele mit Abschnitten und Listen */
   .rahmen { margin-top: 12px; }
+  section[id^="lernbereich-"] { scroll-margin-top: 96px; }
   .kompetenz-trenner { margin: 28px 0 20px; border: 0; border-top: 1px solid var(--border-soft); }
   .nachweis { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
   .nachweis[hidden] { display: none; }
@@ -842,6 +843,12 @@
   function bereichKicker(bereich) {
     return (bereich.wahl ? "Wahlbereich " : "Lernbereich ") + bereich.nummer;
   }
+
+  function bereichTitelZeile(bereich) {
+    return bereichKicker(bereich) + ": " + bereich.titel;
+  }
+
+  var scrollZuId = null;
 
   function bereicheLabelZaehler(pflicht, wahl) {
     var teile = [areaLabel(pflicht)];
@@ -1452,7 +1459,7 @@
     if (stufe) {
       var stufeHref = fachHref + "/" + encodeURIComponent(stufe);
       eintraege.push({ titel: stufeTitel(fach, stufe), href: stufeHref });
-      if (bereich) eintraege.push({ titel: bereichKicker(bereich), href: stufeHref, linkAufAktuell: true });
+      if (bereich) eintraege.push({ titel: bereichTitelZeile(bereich), href: stufeHref + "/" + encodeURIComponent(bereich.id) });
     }
     return eintraege;
   }
@@ -1612,7 +1619,7 @@
 
       return (
         trenner +
-        "<section class=\"mt-6\">" +
+        "<section id=\"lernbereich-" + esc(bereich.id) + "\" class=\"mt-6\">" +
         '<div class="section-heading"><div class="section-heading-text">' +
         '<p class="eyebrow">' + esc(bereichKicker(bereich)) +
         (bereich.wahl ? " \u00b7 Wahlcharakter" : "") + "</p>" +
@@ -1720,10 +1727,12 @@
           title: title,
           width: "narrow",
           schulart: schulartFuerFach(fund.fach),
-          breadcrumbs: fachBreadcrumbs(fund.fach, bereich.stufe, bereich)
+          breadcrumbs: fachBreadcrumbs(fund.fach, bereich.stufe, bereich).concat([
+            { titel: "Lernziel " + fund.position }
+          ])
         }) +
         '<main class="main narrow">' +
-        '<p class="eyebrow">' + esc(bereichKicker(bereich)) + " · " +
+        '<p class="eyebrow">' + esc(bereichTitelZeile(bereich)) + " · " +
         esc(stufeTitel(fund.fach, bereich.stufe)) + "</p>" +
         '<h2 class="h2 mt-1">' + esc(lernziel.titel) + "</h2>" +
         unterKacheln +
@@ -2486,7 +2495,10 @@
   function zeige(view) {
     document.getElementById("app").innerHTML = view.html;
     document.title = view.documentTitle || view.title + " · Lernpfad Informatik";
-    window.scrollTo(0, 0);
+    var ziel = scrollZuId ? document.getElementById(scrollZuId) : null;
+    scrollZuId = null;
+    if (ziel) ziel.scrollIntoView({ block: "start" });
+    else window.scrollTo(0, 0);
   }
 
   function viewLaden() {
@@ -2519,7 +2531,10 @@
 
   function viewAusRoute(teile, fach) {
     if (teile[0] === "druck") return viewDruck(fach, curriculumScopeFromRoute(teile));
-    if (teile[0] === "fach") return viewFach(fach, teile[2] || null);
+    if (teile[0] === "fach") {
+      scrollZuId = teile[3] ? "lernbereich-" + teile[3] : null;
+      return viewFach(fach, teile[2] || null);
+    }
     if (teile[0] === "ziel" && teile[1]) {
       var fund = findLernzielIn(fach, teile[1]);
       return fund ? viewLernziel(fund) : viewNotFound();
